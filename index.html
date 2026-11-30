@@ -172,6 +172,12 @@
 
                 <!-- Botones de acción -->
                 <div class="flex items-center space-x-3">
+                    <button id="menus-btn" onclick="openMenusModal()" class="text-xs font-bold text-brand-dark hover:bg-brand-light/50 px-3 py-1.5 rounded-xl border border-brand-secondary/50 transition-all flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar-days"></i> <span class="hidden sm:inline">Menús</span>
+                    </button>
+                    <button id="menu-admin-btn" onclick="openMenuAdmin()" class="hidden text-xs font-bold text-white bg-brand-primary hover:bg-brand-hover px-3 py-1.5 rounded-xl transition-all items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">Generador</span>
+                    </button>
                     <button onclick="openResourcesModal()" class="text-xs font-bold text-brand-dark hover:bg-brand-light/50 px-3 py-1.5 rounded-xl border border-brand-secondary/50 transition-all flex items-center gap-1.5">
                         <i class="fa-solid fa-folder-open"></i> <span class="hidden sm:inline">Recursos</span>
                     </button>
@@ -479,6 +485,231 @@
                     No hay recursos disponibles por el momento.
                 </p>
             </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MENÚS SEMANALES · vista para pacientes (solo lectura)
+         ============================================================ -->
+    <div id="menus-modal" class="fixed inset-0 z-40 hidden overflow-y-auto overscroll-contain bg-slate-900/60 backdrop-blur-sm p-2 sm:p-6">
+        <div class="relative bg-white w-full max-w-[1400px] mx-auto rounded-3xl shadow-2xl my-2 sm:my-4">
+            <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-light text-brand-dark flex items-center justify-center text-lg">
+                        <i class="fa-regular fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800 leading-none">Menús semanales</h3>
+                        <p class="text-[11px] text-slate-400 mt-1">Ideas de menú de lunes a domingo. Toca un plato para ver la receta.</p>
+                    </div>
+                </div>
+                <button onclick="closeMenusModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-3 sm:p-6 space-y-4 sm:space-y-5">
+                <div id="menus-pills" class="flex gap-2 overflow-x-auto pb-1 custom-scrollbar"></div>
+                <div id="menus-meta" class="hidden space-y-1">
+                    <h4 id="menus-title" class="text-base font-extrabold text-slate-800"></h4>
+                    <p id="menus-desc" class="text-xs text-slate-500 leading-relaxed"></p>
+                </div>
+                <div id="menus-grid"></div>
+                <div id="menus-gnote" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex-shrink-0 flex items-center justify-center text-sm"><i class="fa-regular fa-note-sticky"></i></div>
+                    <p id="menus-gnote-text" class="text-xs text-amber-900 leading-relaxed whitespace-pre-line"></p>
+                </div>
+                <p id="menus-empty" class="hidden text-center text-xs text-slate-400 py-10">
+                    <i class="fa-regular fa-calendar block text-3xl mb-2 text-slate-300"></i>
+                    Todavía no hay menús publicados.
+                </p>
+                <p id="menus-note" class="hidden text-[11px] text-slate-400 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3">
+                    Es un menú de ejemplo. Puedes cambiar cualquier plato por otra receta del recetario según tus necesidades.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MENÚS SEMANALES · generador/editor (solo administradora)
+         ============================================================ -->
+    <div id="menu-admin-modal" class="fixed inset-0 z-40 hidden overflow-y-auto overscroll-contain bg-slate-900/60 backdrop-blur-sm p-2 sm:p-6">
+        <div class="relative bg-white w-full max-w-[1400px] mx-auto rounded-3xl shadow-2xl my-4">
+
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-primary text-white flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800 leading-none">Generador de menús semanales</h3>
+                        <p class="text-[11px] text-slate-400 mt-1">Solo visible para la administradora</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="ma-saved" onchange="menuLoadSelected(this.value)" class="text-xs rounded-xl border border-slate-200 bg-white px-3 py-2 max-w-[260px] focus:outline-none focus:ring-2 focus:ring-brand-light"></select>
+                    <button onclick="menuNew()" class="text-xs font-bold text-brand-dark px-3 py-2 rounded-xl border border-brand-secondary/60 hover:bg-brand-light/50 transition-all">
+                        <i class="fa-solid fa-plus"></i> Nuevo
+                    </button>
+                    <button onclick="closeMenuAdmin()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+
+                <!-- Datos del menú -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <label class="block md:col-span-1">
+                        <span class="text-[11px] font-semibold text-slate-500">Título del menú</span>
+                        <input id="ma-title" type="text" maxlength="120" placeholder="Ej.: Menú de otoño · noviembre" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                    </label>
+                    <label class="block md:col-span-2">
+                        <span class="text-[11px] font-semibold text-slate-500">Descripción para los pacientes (opcional)</span>
+                        <input id="ma-desc" type="text" maxlength="300" placeholder="Ej.: Propuesta general con platos de temporada" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                    </label>
+                </div>
+
+                <!-- Generador automático -->
+                <details id="ma-gen" open class="rounded-2xl border border-brand-secondary/50 bg-brand-light/20">
+                    <summary class="cursor-pointer select-none px-4 py-3 text-sm font-bold text-brand-dark">
+                        <i class="fa-solid fa-dice mr-1.5"></i> Propuesta automática
+                    </summary>
+                    <div class="px-4 pb-4 space-y-4">
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Cuántos platos de cada grupo (de 14 huecos). Lo que no indiques se reparte de forma equilibrada.</p>
+                            <div id="ma-quotas" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+                            <p id="ma-quota-sum" class="text-[11px] text-slate-400 mt-1.5"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <label class="block">
+                                <span class="text-[11px] font-semibold text-slate-500">Temporada (rellena las palabras)</span>
+                                <select id="ma-season" onchange="menuSeasonChange(this.value)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                                    <option value="">Sin temporada</option>
+                                    <option value="verano">☀️ Verano (platos frescos)</option>
+                                    <option value="otono">🍂 Otoño</option>
+                                    <option value="invierno">❄️ Invierno (cocidos, cremas…)</option>
+                                    <option value="primavera">🌱 Primavera</option>
+                                </select>
+                            </label>
+                            <label class="block md:col-span-2">
+                                <span class="text-[11px] font-semibold text-slate-500">Palabras que deben aparecer en título o ingredientes (separadas por comas)</span>
+                                <input id="ma-keywords" type="text" placeholder="calabaza, cocido, ensalada…" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            </label>
+                            <label class="block">
+                                <span class="text-[11px] font-semibold text-slate-500">Mínimo de platos con esas palabras</span>
+                                <input id="ma-minmatch" type="number" min="0" max="14" value="6" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                            <label class="block md:col-span-2">
+                                <span class="text-[11px] font-semibold text-slate-500">Evitar (ingredientes o palabras, separadas por comas)</span>
+                                <input id="ma-exclude" type="text" placeholder="gambas, frutos secos…" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            </label>
+                            <label class="block">
+                                <span class="text-[11px] font-semibold text-slate-500">Objetivo kcal/día (comida + cena, opcional)</span>
+                                <input id="ma-kcal" type="number" min="0" step="50" placeholder="Ej.: 1400" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-slate-600 pb-2">
+                                <input id="ma-light" type="checkbox" class="rounded border-slate-300">
+                                Cenas más ligeras que las comidas
+                            </label>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] font-semibold text-slate-500">Recetas que deben ir sí o sí:</span>
+                                <button onclick="menuOpenMustPicker()" class="text-[11px] font-bold text-brand-dark px-2.5 py-1 rounded-lg border border-brand-secondary/60 hover:bg-brand-light/50 transition-all">
+                                    <i class="fa-solid fa-plus"></i> Añadir receta
+                                </button>
+                            </div>
+                            <div id="ma-must-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="menuGenerate()" class="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-bold shadow-md transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar menú
+                            </button>
+                            <button onclick="menuClearAll()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition-all">
+                                Vaciar semana
+                            </button>
+                            <span class="text-[11px] text-slate-400">Los platos con candado 🔒 no se tocan al volver a generar.</span>
+                        </div>
+                        <div id="ma-warnings" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1"></div>
+                    </div>
+                </details>
+
+                <!-- Semana editable -->
+                <div>
+                    <p class="text-[11px] text-slate-400 mb-2">Edición manual: ✏️ elegir receta · 🔄 otra similar · 🔒 fijar al regenerar · ✕ quitar. Al tocar el nombre se abre la receta.</p>
+                    <div id="ma-grid"></div>
+                </div>
+
+                <!-- Equilibrio semanal -->
+                <details open class="rounded-2xl border border-brand-secondary/50 bg-white">
+                    <summary class="cursor-pointer select-none px-4 py-3 text-sm font-bold text-brand-dark">
+                        <i class="fa-solid fa-scale-balanced mr-1.5"></i> Equilibrio de la semana
+                    </summary>
+                    <div id="ma-balance" class="px-4 pb-4 space-y-4"></div>
+                </details>
+
+                <!-- Nota general del menú -->
+                <label class="block">
+                    <span class="text-[11px] font-semibold text-slate-500">Nota general del menú (opcional · solo se muestra si escribes algo)</span>
+                    <textarea id="ma-note" rows="3" maxlength="600" oninput="menuState.nota = this.value; menuTouch();" placeholder="Recomendaciones que aplican a todo el menú: hidratación, raciones, orden de las comidas…" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light"></textarea>
+                </label>
+            </div>
+
+            <!-- Barra de acciones -->
+            <div class="sm:sticky sm:bottom-0 bg-white/95 backdrop-blur-md border-t border-slate-100 rounded-b-3xl px-5 sm:px-6 py-3 flex items-center gap-3 flex-wrap">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                    <input id="ma-published" type="checkbox" class="rounded border-slate-300">
+                    Visible para pacientes
+                </label>
+                <button onclick="menuSave()" class="px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-bold shadow-md transition-all">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar
+                </button>
+                <button onclick="menuDuplicate()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-all">
+                    Duplicar
+                </button>
+                <button onclick="menuDelete()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 transition-all">
+                    Eliminar
+                </button>
+                <span class="hidden sm:block w-px h-6 bg-slate-200"></span>
+                <button onclick="menuExportPdf()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition-all">
+                    <i class="fa-solid fa-file-pdf text-rose-500 mr-1"></i> Exportar PDF
+                </button>
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-600"><input id="ma-pdf-sheets" type="checkbox" checked class="rounded border-slate-300"> Recetas completas</label>
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-600"><input id="ma-pdf-shop" type="checkbox" class="rounded border-slate-300"> Lista de la compra</label>
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-600"><input id="ma-pdf-kcal" type="checkbox" class="rounded border-slate-300"> Kcal y macros</label>
+                <span id="ma-msg" class="text-[11px] text-slate-500 ml-auto"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de receta (para huecos y recetas obligatorias) -->
+    <div id="menu-picker-modal" class="fixed inset-0 z-[45] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-3 flex-shrink-0">
+                <h4 id="mp-title" class="text-base font-extrabold text-slate-800">Elegir receta</h4>
+                <button onclick="menuClosePicker()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-2 border-b border-slate-100 flex-shrink-0">
+                <input id="mp-search" type="text" oninput="menuRenderPicker()" placeholder="Buscar por plato o ingrediente…" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <select id="mp-group" onchange="menuRenderPicker()" class="text-xs rounded-xl border border-slate-200 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-light"></select>
+                    <label class="flex items-center gap-1.5 text-[11px] text-slate-600">
+                        <input id="mp-allcats" type="checkbox" onchange="menuRenderPicker()" class="rounded border-slate-300"> Incluir colaciones y dulces
+                    </label>
+                </div>
+            </div>
+            <div id="mp-list" class="p-3 overflow-y-auto custom-scrollbar flex-grow space-y-1.5"></div>
         </div>
     </div>
 
@@ -1173,6 +1404,1121 @@
             });
         }
     </script>
+
+    <script>
+        // =====================================================================
+        // MENÚS SEMANALES (comida y cena)
+        // Bloque independiente: usa recipes, currentUser, supabaseClient, openModal,
+        // normalizeText, getMainGroupTag y FOOD_GROUP_TAGS del script principal sin modificarlos.
+        // La seguridad REAL está en las políticas RLS de Supabase (menus_setup.sql);
+        // las comprobaciones de este archivo solo ocultan la interfaz.
+        // =====================================================================
+        const MENU_ADMIN_ID = '8505ffcb-f35a-4c17-be15-3a639265227e';
+        const MENU_ADMIN_EMAIL = 'esther.egnutricion@gmail.com';
+        const MENU_TABLE = 'menus_semanales';
+        const MENU_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const MENU_MEALS = [
+            { key: 'comida', label: 'Comida', icon: 'fa-sun' },
+            { key: 'cena', label: 'Cena', icon: 'fa-moon' }
+        ];
+        // Palabras de partida por temporada (siempre editables en el campo de texto)
+        const MENU_SEASONS = {
+            verano: 'ensalada, gazpacho, salmorejo, frio, fria, fresco, pepino, sandia, melon, melocoton, tabule, poke, ceviche, caprese, aguacate, hummus',
+            otono: 'calabaza, boniato, seta, champinon, castana, puerro, coliflor, brocoli, crema, cocido, guiso, lenteja, garbanzo, espinaca',
+            invierno: 'cocido, guiso, estofado, sopa, caldo, crema, puchero, lenteja, garbanzo, alubia, potaje, coliflor, repollo, calabaza, acelga',
+            primavera: 'esparrago, guisante, haba, alcachofa, fresa, espinaca, rabano, lechuga, ensalada, trigueros'
+        };
+
+        function menuNewState() {
+            return {
+                id: null, titulo: '', descripcion: '', nota: '', publicado: false,
+                slots: Array.from({ length: 7 }, () => ({ comida: null, cena: null })),
+                locks: {},   // { "0": true } -> índice plano de hueco (día*2 + 0/1)
+                must: [],    // ids de recetas obligatorias
+                dirty: false
+            };
+        }
+        let menuState = menuNewState();
+        let menuSavedList = [];
+        let menuPickerCtx = null;
+        let menuPublished = [];
+        let menuViewId = null;
+
+        // ---------- utilidades ----------
+        function mEsc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function mVal(id) { return (document.getElementById(id) || {}).value || ''; }
+        function mChk(id) { const el = document.getElementById(id); return !!(el && el.checked); }
+        function menuIsAdmin() {
+            return !!currentUser && currentUser.id === MENU_ADMIN_ID &&
+                (currentUser.email || '').toLowerCase() === MENU_ADMIN_EMAIL;
+        }
+        function menuRecipe(id) {
+            if (id == null) return null;
+            return recipes.find(r => String(r.id) === String(id)) || null;
+        }
+        function menuGroup(r) { return getMainGroupTag(r) || 'Otros'; }
+        function menuRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function menuShuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        function menuWords(str) {
+            return normalizeText(str || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        }
+        function menuHasWord(text, kw) {
+            const re = new RegExp('(^|[^a-z0-9])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            return re.test(text);
+        }
+        function menuTexts(r) {
+            if (!r._mt) {
+                r._mt = {
+                    title: normalizeText(r.title || ''),
+                    full: normalizeText([r.title, (r.tags || []).join(' '), (r.ingredients || []).map(i => i.name).join(' ')].join(' '))
+                };
+            }
+            return r._mt;
+        }
+        // Puntuación: 2 por palabra en el título, 1 si solo aparece en ingredientes/etiquetas
+        function menuScore(r, kws) {
+            if (!kws.length) return 0;
+            const t = menuTexts(r);
+            let s = 0;
+            kws.forEach(k => { if (menuHasWord(t.title, k)) s += 2; else if (menuHasWord(t.full, k)) s += 1; });
+            return s;
+        }
+        function menuKcal(id) { const r = menuRecipe(id); return r ? (Number(r.kcal) || 0) : 0; }
+        function menuGet(i) { return menuState.slots[i >> 1][i % 2 ? 'cena' : 'comida']; }
+        function menuSet(i, id) { menuState.slots[i >> 1][i % 2 ? 'cena' : 'comida'] = id; }
+        function menuTouch() { menuState.dirty = true; }
+        function menuMsg(text, isError) {
+            const el = document.getElementById('ma-msg');
+            if (!el) return;
+            el.textContent = text || '';
+            el.className = 'text-[11px] ml-auto ' + (isError ? 'text-rose-600 font-semibold' : 'text-slate-500');
+        }
+        function menuNormalizeWeek(sem) {
+            return Array.from({ length: 7 }, (_, d) => {
+                const day = {
+                    comida: (sem && sem[d] && sem[d].comida != null) ? sem[d].comida : null,
+                    cena: (sem && sem[d] && sem[d].cena != null) ? sem[d].cena : null
+                };
+                // Notas opcionales por plato (se guardan dentro del mismo JSON de la semana)
+                ['nota_comida', 'nota_cena'].forEach(k => {
+                    const v = sem && sem[d] && typeof sem[d][k] === 'string' ? sem[d][k].trim() : '';
+                    if (v) day[k] = v;
+                });
+                return day;
+            });
+        }
+        function menuNoteKey(i) { return 'nota_' + (i % 2 ? 'cena' : 'comida'); }
+        function menuNoteOf(slots, i) {
+            const v = slots && slots[i >> 1] ? slots[i >> 1][menuNoteKey(i)] : '';
+            return typeof v === 'string' ? v.trim() : '';
+        }
+        function menuSetNote(i, value) {
+            if (!menuIsAdmin()) return;
+            const day = menuState.slots[i >> 1];
+            if (String(value).trim()) day[menuNoteKey(i)] = String(value).slice(0, 160);
+            else delete day[menuNoteKey(i)];
+            menuTouch();
+        }
+
+        // ---------- arranque tras el login ----------
+        // Se envuelve la función existente sin tocarla: primero se ejecuta la original.
+        const _menuOrigValidate = validateAndLoadUser;
+        validateAndLoadUser = async function (user) {
+            await _menuOrigValidate(user);
+            if (currentUser && menuIsAdmin()) {
+                const b = document.getElementById('menu-admin-btn');
+                if (b) b.classList.remove('hidden');
+            }
+        };
+
+        // ---------- cuadrícula semanal (común a pacientes y administradora) ----------
+        function menuSlotHTML(i, id, opts) {
+            const meal = MENU_MEALS[i % 2];
+            const r = menuRecipe(id);
+            const note = menuNoteOf(opts.slots || menuState.slots, i);
+            const locked = !!opts.editable && (!!menuState.locks[i] || !!note);
+            let inner;
+            if (r) {
+                const img = r.image
+                    ? `<img src="${mEsc(r.image)}" alt="" loading="lazy" class="w-full h-24 object-cover">`
+                    : `<div class="w-full h-24 bg-brand-light/50 flex items-center justify-center text-brand-primary text-2xl"><i class="fa-solid fa-utensils"></i></div>`;
+                inner = `
+                    <button type="button" data-rid="${mEsc(r.id)}" onclick="menuOpenRecipe(this)" class="block w-full text-left hover:bg-slate-50 transition-colors">
+                        ${img}
+                        <div class="p-2">
+                            <p class="text-xs font-semibold text-slate-800 leading-snug line-clamp-3">${mEsc(r.title)}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${mEsc(menuGroup(r))}${opts.showKcal ? ' · ' + Math.round(Number(r.kcal) || 0) + ' kcal' : ''}</p>
+                        </div>
+                    </button>
+                    ${opts.editable
+                        ? `<div class="px-2 pb-2"><textarea rows="2" maxlength="160" placeholder="Nota (opcional)" oninput="menuSetNote(${i}, this.value)" class="w-full text-[10px] leading-snug rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 resize-none focus:outline-none focus:ring-2 focus:ring-brand-light">${mEsc(note)}</textarea></div>`
+                        : (note ? `<div class="px-2 pb-2"><p class="text-[10px] italic leading-snug text-brand-dark bg-brand-light/50 border-l-2 border-brand-primary rounded-md px-2 py-1">${mEsc(note)}</p></div>` : '')}`;
+            } else if (opts.editable) {
+                inner = `<button type="button" onclick="menuSlotAction(${i},'pick')" class="w-full h-28 border-2 border-dashed border-slate-200 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-brand-dark hover:border-brand-secondary transition-all"><i class="fa-solid fa-plus mr-1"></i> Elegir receta</button>`;
+            } else {
+                inner = `<div class="w-full h-16 flex items-center justify-center text-slate-300 text-xs">—</div>`;
+            }
+            const tools = opts.editable ? `
+                <div class="flex border-t border-slate-100 text-xs">
+                    <button type="button" title="Elegir receta" onclick="menuSlotAction(${i},'pick')" class="flex-1 py-1.5 hover:bg-slate-50 text-slate-500">✏️</button>
+                    <button type="button" title="Cambiar por otra similar" onclick="menuSlotAction(${i},'swap')" class="flex-1 py-1.5 hover:bg-slate-50 text-slate-500">🔄</button>
+                    <button type="button" title="Fijar al volver a generar" onclick="menuSlotAction(${i},'lock')" class="flex-1 py-1.5 hover:bg-slate-50 ${locked ? 'bg-amber-50' : 'opacity-60'}">${locked ? '🔒' : '🔓'}</button>
+                    <button type="button" title="Quitar" onclick="menuSlotAction(${i},'clear')" class="flex-1 py-1.5 hover:bg-rose-50 text-rose-500">✕</button>
+                </div>` : '';
+            return `
+                <div class="rounded-xl border ${locked ? 'border-amber-300' : 'border-slate-200'} bg-white overflow-hidden">
+                    <div class="px-2 py-1 bg-slate-50 text-[10px] font-bold text-slate-500 flex items-center gap-1">
+                        <i class="fa-solid ${meal.icon} text-brand-primary"></i> ${meal.label}
+                    </div>
+                    ${inner}
+                    ${tools}
+                </div>`;
+        }
+
+        function menuRenderGrid(containerId, slots, opts) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            opts.slots = slots;
+            el.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">` +
+                MENU_DAYS.map((day, d) => {
+                    const total = (slots[d].comida != null ? menuKcal(slots[d].comida) : 0) + (slots[d].cena != null ? menuKcal(slots[d].cena) : 0);
+                    return `
+                    <div class="rounded-2xl bg-brand-light/30 border border-brand-secondary/40 p-2 space-y-2 min-w-0">
+                        <div class="text-center pt-1">
+                            <h4 class="text-sm font-extrabold text-brand-dark">${day}</h4>
+                            ${opts.showKcal ? `<p class="text-[10px] text-slate-400">≈ ${Math.round(total)} kcal</p>` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 items-start">
+                            ${menuSlotHTML(d * 2, slots[d].comida, opts)}
+                            ${menuSlotHTML(d * 2 + 1, slots[d].cena, opts)}
+                        </div>
+                    </div>`;
+                }).join('') + `</div>`;
+        }
+
+        function menuOpenRecipe(btn) {
+            const r = menuRecipe(btn.dataset.rid);
+            if (r) openModal(r.id);
+        }
+
+        // ---------- vista de pacientes ----------
+        async function openMenusModal() {
+            document.getElementById('menus-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            const pills = document.getElementById('menus-pills');
+            pills.innerHTML = '<span class="text-xs text-slate-400">Cargando…</span>';
+
+            const { data, error } = await supabaseClient
+                .from(MENU_TABLE).select('*').eq('publicado', true).order('created_at', { ascending: false });
+            if (error) {
+                console.error('Error cargando menús:', error);
+                menuPublished = [];
+            } else {
+                menuPublished = data || [];
+            }
+            if (!menuPublished.length) {
+                pills.innerHTML = '';
+                ['menus-meta', 'menus-note', 'menus-gnote'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                document.getElementById('menus-grid').innerHTML = '';
+                document.getElementById('menus-empty').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('menus-empty').classList.add('hidden');
+            const keep = menuPublished.find(m => m.id === menuViewId);
+            menuSelectPublished((keep || menuPublished[0]).id);
+        }
+
+        function menuSelectPublished(id) {
+            menuViewId = id;
+            const m = menuPublished.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('menus-pills').innerHTML = menuPublished.map(x => `
+                <button type="button" onclick="menuSelectPublished(${Number(x.id)})" class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${x.id === id ? 'bg-brand-primary text-white border-brand-primary shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-light/40'}">${mEsc(x.titulo)}</button>
+            `).join('');
+            document.getElementById('menus-title').textContent = m.titulo;
+            const desc = document.getElementById('menus-desc');
+            desc.textContent = m.descripcion || '';
+            desc.classList.toggle('hidden', !m.descripcion);
+            document.getElementById('menus-meta').classList.remove('hidden');
+            document.getElementById('menus-note').classList.remove('hidden');
+            const gn = (m.nota || '').trim();
+            document.getElementById('menus-gnote-text').textContent = gn;
+            document.getElementById('menus-gnote').classList.toggle('hidden', !gn);
+            menuRenderGrid('menus-grid', menuNormalizeWeek(m.semana), { editable: false, showKcal: false });
+        }
+
+        function closeMenusModal() {
+            document.getElementById('menus-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // ---------- panel de administradora ----------
+        async function openMenuAdmin() {
+            if (!menuIsAdmin()) return;
+            const q = document.getElementById('ma-quotas');
+            if (!q.children.length) {
+                q.innerHTML = FOOD_GROUP_TAGS.map(g => `
+                    <label class="block bg-white rounded-xl border border-slate-200 px-2.5 py-2">
+                        <span class="text-[10px] font-semibold text-slate-500 block leading-tight min-h-[24px]">${mEsc(g)}</span>
+                        <input type="number" min="0" max="14" value="0" data-group="${mEsc(g)}" oninput="menuUpdateQuotaSum()" class="ma-quota mt-1 w-full rounded-lg border border-slate-200 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                    </label>`).join('');
+                menuUpdateQuotaSum();
+            }
+            document.getElementById('menu-admin-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            menuSyncInputs();
+            menuRenderAdminGrid();
+            menuRenderMust();
+            await menuLoadSaved();
+        }
+
+        function closeMenuAdmin() {
+            if (menuState.dirty && !confirm('Hay cambios sin guardar. ¿Cerrar de todos modos?')) return;
+            document.getElementById('menu-admin-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function menuSyncInputs() {
+            document.getElementById('ma-title').value = menuState.titulo || '';
+            document.getElementById('ma-desc').value = menuState.descripcion || '';
+            document.getElementById('ma-published').checked = !!menuState.publicado;
+            document.getElementById('ma-note').value = menuState.nota || '';
+        }
+        function menuReadMeta() {
+            menuState.titulo = mVal('ma-title').trim();
+            menuState.descripcion = mVal('ma-desc').trim();
+            menuState.publicado = mChk('ma-published');
+            menuState.nota = mVal('ma-note').trim();
+        }
+        function menuRenderAdminGrid() {
+            menuRenderGrid('ma-grid', menuState.slots, { editable: true, showKcal: true });
+            menuRenderBalance();
+        }
+
+        // ---------- equilibrio semanal (resumen y avisos) ----------
+        function menuRenderBalance() {
+            const el = document.getElementById('ma-balance');
+            if (!el) return;
+            const slots = menuState.slots;
+            const items = [];
+            for (let d = 0; d < 7; d++) ['comida', 'cena'].forEach(k => {
+                const r = menuRecipe(slots[d][k]);
+                if (r) items.push({ d, k, r, g: menuGroup(r) });
+            });
+            if (!items.length) {
+                el.innerHTML = '<p class="text-xs text-slate-400">Cuando haya platos en la semana verás aquí el reparto por grupos, las kcal por día y los avisos.</p>';
+                return;
+            }
+            // Platos por grupo
+            const counts = {};
+            items.forEach(x => { counts[x.g] = (counts[x.g] || 0) + 1; });
+            const groupNames = FOOD_GROUP_TAGS.concat(Object.keys(counts).filter(g => !FOOD_GROUP_TAGS.includes(g)));
+            const groupsHTML = groupNames.map(g => {
+                const n = counts[g] || 0;
+                return `<div class="flex items-center gap-2 text-[11px]">
+                    <span class="w-40 sm:w-48 flex-shrink-0 text-slate-600 truncate">${mEsc(g)}</span>
+                    <span class="flex-grow h-2 rounded-full bg-slate-100 overflow-hidden"><span class="block h-full rounded-full ${n > 4 ? 'bg-amber-400' : 'bg-brand-primary'}" style="width:${Math.min(100, n / 14 * 100)}%"></span></span>
+                    <span class="w-5 text-right font-bold ${n > 4 ? 'text-amber-700' : n === 0 ? 'text-slate-300' : 'text-slate-700'}">${n}</span>
+                </div>`;
+            }).join('');
+
+            // kcal por día y medias
+            const dayTot = [], full = [];
+            for (let d = 0; d < 7; d++) {
+                const c = slots[d].comida != null ? menuKcal(slots[d].comida) : null;
+                const n = slots[d].cena != null ? menuKcal(slots[d].cena) : null;
+                const tot = (c || 0) + (n || 0);
+                dayTot.push(tot);
+                if (c != null && n != null) full.push(tot);
+            }
+            const withAny = dayTot.filter(t => t > 0);
+            const basis = full.length ? full : withAny;
+            const avg = basis.length ? Math.round(basis.reduce((a, b) => a + b, 0) / basis.length) : 0;
+            const comidas = items.filter(x => x.k === 'comida').map(x => Number(x.r.kcal) || 0);
+            const cenas = items.filter(x => x.k === 'cena').map(x => Number(x.r.kcal) || 0);
+            const mean = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+            const maxDay = Math.max(...dayTot, 1);
+            const daysHTML = MENU_DAYS.map((day, d) => `
+                <div class="text-center">
+                    <div class="h-12 flex items-end justify-center"><span class="block w-4 sm:w-5 rounded-t bg-brand-secondary" style="height:${Math.max(4, dayTot[d] / maxDay * 100)}%"></span></div>
+                    <p class="text-[10px] font-bold text-slate-600 mt-0.5">${dayTot[d] ? Math.round(dayTot[d]) : '–'}</p>
+                    <p class="text-[9px] text-slate-400">${day.slice(0, 3)}</p>
+                </div>`).join('');
+
+            // Avisos
+            const warn = [];
+            const filled = items.length;
+            Object.entries(counts).forEach(([g, n]) => {
+                if (n > 4) warn.push(`«${g}» aparece ${n} veces de ${filled} platos: conviene variar.`);
+            });
+            for (let d = 0; d < 7; d++) {
+                const c = menuRecipe(slots[d].comida), n = menuRecipe(slots[d].cena);
+                if (c && n && menuGroup(c) === menuGroup(n)) warn.push(`${MENU_DAYS[d]}: comida y cena del mismo grupo («${menuGroup(c)}»).`);
+            }
+            ['comida', 'cena'].forEach(k => {
+                for (let d = 1; d < 7; d++) {
+                    const a = menuRecipe(slots[d - 1][k]), b = menuRecipe(slots[d][k]);
+                    if (a && b && menuGroup(a) === menuGroup(b)) warn.push(`${MENU_DAYS[d - 1]} y ${MENU_DAYS[d].toLowerCase()}: la ${k} es del mismo grupo («${menuGroup(a)}»).`);
+                }
+            });
+            const rep = {};
+            items.forEach(x => { rep[x.r.id] = (rep[x.r.id] || 0) + 1; });
+            Object.entries(rep).forEach(([id, n]) => { if (n > 1) warn.push(`«${menuRecipe(id).title}» se repite ${n} veces.`); });
+            if (filled >= 10) ['Legumbres', 'Carnes', 'Pescados', 'Huevos'].forEach(g => { if (!counts[g]) warn.push(`No hay ningún plato de «${g}» esta semana.`); });
+            const target = parseInt(mVal('ma-kcal')) || 0;
+            if (target && avg && Math.abs(avg - target) / target > 0.15) warn.push(`La media diaria (${avg} kcal) se aleja más de un 15 % del objetivo (${target} kcal).`);
+            const shown = warn.slice(0, 7);
+            const warnHTML = warn.length
+                ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">${shown.map(w => `<p>⚠️ ${mEsc(w)}</p>`).join('')}${warn.length > shown.length ? `<p class="text-amber-600">…y ${warn.length - shown.length} aviso(s) más.</p>` : ''}</div>`
+                : `<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">✅ Sin avisos: la semana está variada.</div>`;
+
+            el.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 mb-2">Platos por grupo <span class="font-normal text-slate-400">(${filled} de 14 huecos)</span></p>
+                        <div class="space-y-1.5">${groupsHTML}</div>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500 mb-2">Kcal por día (comida + cena)</p>
+                        <div class="grid grid-cols-7 gap-1">${daysHTML}</div>
+                        <p class="text-[11px] text-slate-500 mt-2">Media: <b class="text-slate-700">${avg || '–'} kcal/día</b>${full.length ? ` · ${full.length} día(s) completos` : ''} · comida ≈ ${mean(comidas) || '–'} · cena ≈ ${mean(cenas) || '–'} kcal</p>
+                    </div>
+                </div>
+                ${warnHTML}`;
+        }
+        function menuUpdateQuotaSum() {
+            let sum = 0;
+            document.querySelectorAll('.ma-quota').forEach(i => { sum += parseInt(i.value) || 0; });
+            const el = document.getElementById('ma-quota-sum');
+            el.textContent = `Reservados: ${sum} de 14 huecos` + (sum > 14 ? ' (te has pasado: se ajustará)' : '');
+            el.className = 'text-[11px] mt-1.5 ' + (sum > 14 ? 'text-amber-700 font-semibold' : 'text-slate-400');
+        }
+        function menuSeasonChange(season) {
+            if (season && MENU_SEASONS[season]) document.getElementById('ma-keywords').value = MENU_SEASONS[season];
+        }
+
+        function menuNew() {
+            if (menuState.dirty && !confirm('Hay cambios sin guardar. ¿Empezar un menú nuevo?')) return;
+            menuState = menuNewState();
+            menuSyncInputs();
+            menuRenderAdminGrid();
+            menuRenderMust();
+            document.getElementById('ma-saved').value = '';
+            document.getElementById('ma-warnings').classList.add('hidden');
+            menuMsg('');
+        }
+
+        // ---------- recetas obligatorias ----------
+        function menuRenderMust() {
+            const el = document.getElementById('ma-must-chips');
+            if (!menuState.must.length) {
+                el.innerHTML = '<span class="text-[11px] text-slate-400">Ninguna</span>';
+                return;
+            }
+            el.innerHTML = menuState.must.map(id => {
+                const r = menuRecipe(id);
+                if (!r) return '';
+                return `<span class="inline-flex items-center gap-1.5 bg-white border border-brand-secondary/60 text-brand-dark text-[11px] font-semibold px-2.5 py-1 rounded-full">
+                    ${mEsc(r.title)}
+                    <button type="button" data-rid="${mEsc(r.id)}" onclick="menuRemoveMust(this)" class="text-slate-400 hover:text-rose-500">✕</button>
+                </span>`;
+            }).join('');
+        }
+        function menuRemoveMust(btn) {
+            menuState.must = menuState.must.filter(id => String(id) !== String(btn.dataset.rid));
+            menuRenderMust();
+            if (!document.getElementById('menu-picker-modal').classList.contains('hidden')) menuRenderPicker();
+        }
+        function menuOpenMustPicker() { menuOpenPicker({ mode: 'must' }); }
+
+        // ---------- selector de receta ----------
+        function menuOpenPicker(ctx) {
+            if (!menuIsAdmin()) return;
+            menuPickerCtx = ctx;
+            document.getElementById('mp-title').textContent = ctx.mode === 'must'
+                ? 'Recetas que deben ir sí o sí'
+                : `${MENU_DAYS[ctx.i >> 1]} · ${MENU_MEALS[ctx.i % 2].label}`;
+            const sel = document.getElementById('mp-group');
+            sel.innerHTML = '<option value="">Todos los grupos</option>' +
+                FOOD_GROUP_TAGS.concat(['Otros']).map(g => `<option value="${mEsc(g)}">${mEsc(g)}</option>`).join('');
+            document.getElementById('mp-search').value = '';
+            document.getElementById('mp-allcats').checked = false;
+            document.getElementById('menu-picker-modal').classList.remove('hidden');
+            menuRenderPicker();
+        }
+        function menuClosePicker() {
+            document.getElementById('menu-picker-modal').classList.add('hidden');
+            menuPickerCtx = null;
+        }
+        function menuRenderPicker() {
+            const q = normalizeText(mVal('mp-search'));
+            const g = mVal('mp-group');
+            const all = mChk('mp-allcats');
+            const list = recipes
+                .filter(r => all || r.category === 'Comida/Cena')
+                .filter(r => !g || menuGroup(r) === g)
+                .filter(r => !q || menuTexts(r).full.includes(q))
+                .sort((a, b) => String(a.title).localeCompare(String(b.title), 'es'));
+            const current = menuPickerCtx && menuPickerCtx.mode === 'slot' ? menuGet(menuPickerCtx.i) : null;
+            const el = document.getElementById('mp-list');
+            if (!list.length) { el.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">Sin resultados</p>'; return; }
+            el.innerHTML = list.map(r => {
+                const chosen = menuPickerCtx && menuPickerCtx.mode === 'must'
+                    ? menuState.must.some(id => String(id) === String(r.id))
+                    : String(current) === String(r.id);
+                return `
+                <button type="button" data-rid="${mEsc(r.id)}" onclick="menuPickerChoose(this)" class="w-full flex items-center gap-3 p-2 rounded-xl border ${chosen ? 'border-brand-primary bg-brand-light/40' : 'border-slate-100 hover:bg-slate-50'} text-left transition-all">
+                    ${r.image ? `<img src="${mEsc(r.image)}" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-cover flex-shrink-0">` : `<div class="w-11 h-11 rounded-lg bg-brand-light/50 flex-shrink-0"></div>`}
+                    <span class="flex-grow min-w-0">
+                        <span class="block text-xs font-semibold text-slate-800 leading-snug">${mEsc(r.title)}</span>
+                        <span class="block text-[10px] text-slate-400">${mEsc(menuGroup(r))} · ${Math.round(Number(r.kcal) || 0)} kcal</span>
+                    </span>
+                    ${chosen ? '<i class="fa-solid fa-check text-brand-primary text-xs"></i>' : ''}
+                </button>`;
+            }).join('');
+        }
+        function menuPickerChoose(btn) {
+            const r = menuRecipe(btn.dataset.rid);
+            if (!r || !menuPickerCtx) return;
+            if (menuPickerCtx.mode === 'must') {
+                const idx = menuState.must.findIndex(id => String(id) === String(r.id));
+                if (idx >= 0) menuState.must.splice(idx, 1); else menuState.must.push(r.id);
+                menuRenderMust();
+                menuRenderPicker();
+                return;
+            }
+            menuSet(menuPickerCtx.i, r.id);
+            menuState.locks[menuPickerCtx.i] = true; // un cambio manual se fija automáticamente
+            menuTouch();
+            menuClosePicker();
+            menuRenderAdminGrid();
+        }
+
+        // ---------- acciones por hueco ----------
+        function menuSlotAction(i, action) {
+            if (!menuIsAdmin()) return;
+            if (action === 'pick') { menuOpenPicker({ mode: 'slot', i }); return; }
+            if (action === 'lock') {
+                if (menuGet(i) == null) return;
+                if (menuNoteOf(menuState.slots, i)) { menuMsg('Este plato tiene nota, por eso se mantiene fijado al regenerar.'); return; }
+                if (menuState.locks[i]) delete menuState.locks[i]; else menuState.locks[i] = true;
+            }
+            if (action === 'clear') { menuSet(i, null); delete menuState.locks[i]; delete menuState.slots[i >> 1][menuNoteKey(i)]; menuTouch(); }
+            if (action === 'swap') {
+                const inMenu = new Set();
+                for (let k = 0; k < 14; k++) if (menuGet(k) != null) inMenu.add(String(menuGet(k)));
+                const cur = menuRecipe(menuGet(i));
+                const exc = menuWords(mVal('ma-exclude'));
+                const pool = recipes.filter(r => r.category === 'Comida/Cena' && !inMenu.has(String(r.id)) &&
+                    !exc.some(k => menuHasWord(menuTexts(r).full, k)));
+                let cands = cur ? pool.filter(r => menuGroup(r) === menuGroup(cur)) : [];
+                if (!cands.length) cands = pool;
+                if (!cands.length) { menuMsg('No quedan recetas distintas para cambiar.', true); return; }
+                // De las similares, prioriza las más cercanas en kcal
+                if (cur) cands = cands.slice().sort((a, b) => Math.abs((a.kcal || 0) - (cur.kcal || 0)) - Math.abs((b.kcal || 0) - (cur.kcal || 0))).slice(0, 5);
+                menuSet(i, menuRand(cands).id);
+                menuState.locks[i] = true;
+                menuTouch();
+            }
+            menuRenderAdminGrid();
+        }
+
+        function menuClearAll() {
+            if (!confirm('¿Vaciar toda la semana (incluidos los platos fijados)?')) return;
+            menuState.slots = menuNewState().slots;
+            menuState.locks = {};
+            menuTouch();
+            menuRenderAdminGrid();
+        }
+
+        // ---------- generador automático ----------
+        function menuPickWeighted(cands, kws) {
+            if (!cands.length) return null;
+            const w = cands.map(r => 1 + (kws.length && menuScore(r, kws) > 0 ? 4 : 0));
+            let t = w.reduce((a, b) => a + b, 0) * Math.random();
+            for (let i = 0; i < cands.length; i++) { t -= w[i]; if (t <= 0) return cands[i]; }
+            return cands[cands.length - 1];
+        }
+
+        function menuOptimize(arr, freeIdx, target, light) {
+            if (freeIdx.length < 2) return;
+            const kc = id => menuKcal(id);
+            const gr = id => { const r = menuRecipe(id); return r ? menuGroup(r) : null; };
+            const cost = a => {
+                let c = 0;
+                for (let d = 0; d < 7; d++) {
+                    const co = a[2 * d], ce = a[2 * d + 1];
+                    if (co != null && ce != null) {
+                        if (gr(co) === gr(ce)) c += 50;                                   // mismo grupo comida y cena
+                        if (target) c += Math.abs(kc(co) + kc(ce) - target) / 20;         // objetivo kcal diario
+                        if (light) c += Math.max(0, kc(ce) - kc(co) * 0.8) / 10;           // cena más ligera
+                    }
+                    if (d > 0) {
+                        for (const m of [0, 1]) {
+                            const x = a[2 * d + m], y = a[2 * (d - 1) + m];
+                            if (x != null && y != null && gr(x) === gr(y)) c += 15;       // mismo grupo en días seguidos
+                        }
+                    }
+                }
+                return c;
+            };
+            let cur = cost(arr);
+            for (let n = 0; n < 4000; n++) {
+                const a = menuRand(freeIdx), b = menuRand(freeIdx);
+                if (a === b) continue;
+                [arr[a], arr[b]] = [arr[b], arr[a]];
+                const c = cost(arr);
+                if (c <= cur) cur = c; else [arr[a], arr[b]] = [arr[b], arr[a]];
+            }
+        }
+
+        function menuGenerate() {
+            if (!menuIsAdmin()) return;
+            if (!recipes.length) { menuMsg('Aún no se han cargado las recetas.', true); return; }
+            const warn = [];
+            const kws = menuWords(mVal('ma-keywords'));
+            const exc = menuWords(mVal('ma-exclude'));
+            const minMatch = parseInt(mVal('ma-minmatch')) || 0;
+            const target = parseInt(mVal('ma-kcal')) || 0;
+            const light = mChk('ma-light');
+            const quotas = {};
+            document.querySelectorAll('.ma-quota').forEach(i => {
+                const n = parseInt(i.value) || 0;
+                if (n > 0) quotas[i.dataset.group] = n;
+            });
+
+            // Huecos fijados vs. libres
+            const freeIdx = [], lockedIds = [];
+            for (let i = 0; i < 14; i++) {
+                if ((menuState.locks[i] || menuNoteOf(menuState.slots, i)) && menuGet(i) != null) lockedIds.push(menuGet(i)); else freeIdx.push(i);
+            }
+            const nNeeded = freeIdx.length;
+            if (!nNeeded) { menuMsg('Todos los huecos están fijados 🔒.', true); return; }
+
+            const pool = recipes.filter(r => r.category === 'Comida/Cena' &&
+                !exc.some(k => menuHasWord(menuTexts(r).full, k)));
+            const used = new Set(lockedIds.map(String));
+            const gc = {};
+            const bump = r => { const g = menuGroup(r); gc[g] = (gc[g] || 0) + 1; };
+            lockedIds.forEach(id => { const r = menuRecipe(id); if (r) bump(r); });
+            const picks = [];
+
+            // 1) Obligatorias
+            menuState.must.forEach(id => {
+                const r = menuRecipe(id);
+                if (!r || used.has(String(r.id))) return;
+                if (picks.length >= nNeeded) { warn.push('No caben todas las recetas obligatorias en los huecos libres.'); return; }
+                picks.push({ r, must: true });
+                used.add(String(r.id)); bump(r);
+            });
+
+            // 2) Cantidades por grupo
+            Object.entries(quotas).forEach(([g, q]) => {
+                let need = q - (gc[g] || 0);
+                while (need > 0 && picks.length < nNeeded) {
+                    const cands = pool.filter(r => menuGroup(r) === g && !used.has(String(r.id)));
+                    if (!cands.length) { warn.push(`No hay suficientes recetas de «${g}» (faltan ${need}).`); break; }
+                    const r = menuPickWeighted(cands, kws);
+                    picks.push({ r, quota: true });
+                    used.add(String(r.id)); bump(r); need--;
+                }
+                if (need > 0 && picks.length >= nNeeded) warn.push(`Las cantidades pedidas superan los huecos libres: faltan ${need} de «${g}».`);
+            });
+
+            // 3) Relleno equilibrado: siempre del grupo con menos platos hasta el momento
+            let repeatWarned = false;
+            while (picks.length < nNeeded) {
+                const byGroup = {};
+                pool.forEach(r => { if (!used.has(String(r.id))) (byGroup[menuGroup(r)] = byGroup[menuGroup(r)] || []).push(r); });
+                const groups = Object.keys(byGroup);
+                if (!groups.length) {
+                    if (!pool.length) break;
+                    if (!repeatWarned) { warn.push('No hay recetas suficientes: se han repetido algunas.'); repeatWarned = true; }
+                    const rr = menuRand(pool);
+                    picks.push({ r: rr }); bump(rr);
+                    continue;
+                }
+                const minC = Math.min(...groups.map(g => gc[g] || 0));
+                const g = menuRand(groups.filter(x => (gc[x] || 0) === minC));
+                const r = menuPickWeighted(byGroup[g], kws);
+                picks.push({ r });
+                used.add(String(r.id)); bump(r);
+            }
+
+            // 4) Reparación: asegurar el mínimo de platos con las palabras pedidas
+            if (kws.length && minMatch > 0) {
+                const matches = () => lockedIds.filter(id => menuScore(menuRecipe(id), kws) > 0).length +
+                    picks.filter(p => menuScore(p.r, kws) > 0).length;
+                const tryReplace = () => {
+                    const idxs = menuShuffle(picks.map((p, i) => i).filter(i => !picks[i].must && menuScore(picks[i].r, kws) === 0));
+                    for (const i of idxs) {
+                        const old = picks[i].r, g = menuGroup(old);
+                        let c = pool.filter(r => !used.has(String(r.id)) && menuScore(r, kws) > 0 && menuGroup(r) === g);
+                        if (!c.length && !picks[i].quota) c = pool.filter(r => !used.has(String(r.id)) && menuScore(r, kws) > 0);
+                        if (c.length) {
+                            const r = menuRand(c);
+                            used.delete(String(old.id)); used.add(String(r.id));
+                            picks[i] = { r, quota: picks[i].quota };
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+                while (matches() < minMatch) {
+                    if (!tryReplace()) {
+                        warn.push(`Solo se han podido incluir ${matches()} platos con esas palabras (pedías ${minMatch}).`);
+                        break;
+                    }
+                }
+            }
+
+            // 5) Colocación en la semana + optimización (kcal, variedad, cenas ligeras)
+            const arr = Array(14).fill(null);
+            for (let i = 0; i < 14; i++) if (!freeIdx.includes(i)) arr[i] = menuGet(i);
+            menuShuffle(picks);
+            freeIdx.forEach((slot, k) => { arr[slot] = picks[k] ? picks[k].r.id : null; });
+            menuOptimize(arr, freeIdx, target, light);
+            for (let i = 0; i < 14; i++) menuSet(i, arr[i]);
+
+            menuTouch();
+            menuRenderAdminGrid();
+            const wEl = document.getElementById('ma-warnings');
+            if (warn.length) {
+                wEl.innerHTML = Array.from(new Set(warn)).map(w => `<p>⚠️ ${mEsc(w)}</p>`).join('');
+                wEl.classList.remove('hidden');
+            } else {
+                wEl.classList.add('hidden');
+            }
+            menuMsg('Propuesta generada. Revisa y ajusta a mano lo que quieras.');
+        }
+
+        // ---------- guardar / cargar / duplicar / eliminar ----------
+        async function menuLoadSaved() {
+            if (!menuIsAdmin()) return;
+            const { data, error } = await supabaseClient.from(MENU_TABLE).select('*').order('created_at', { ascending: false });
+            const sel = document.getElementById('ma-saved');
+            if (error) {
+                console.error('Error cargando menús guardados:', error);
+                menuSavedList = [];
+                sel.innerHTML = '<option value="">Menús guardados (no disponible)</option>';
+                menuMsg('No se pudo leer la tabla de menús. ¿Has ejecutado menus_setup.sql en Supabase?', true);
+                return;
+            }
+            menuSavedList = data || [];
+            sel.innerHTML = `<option value="">Menús guardados (${menuSavedList.length})</option>` +
+                menuSavedList.map(m => `<option value="${Number(m.id)}">${m.publicado ? '● ' : '○ '}${mEsc(m.titulo)}</option>`).join('');
+            if (menuState.id) sel.value = String(menuState.id);
+        }
+
+        function menuLoadSelected(id) {
+            if (!id) return;
+            if (menuState.dirty && !confirm('Hay cambios sin guardar. ¿Abrir otro menú?')) {
+                document.getElementById('ma-saved').value = menuState.id ? String(menuState.id) : '';
+                return;
+            }
+            const m = menuSavedList.find(x => String(x.id) === String(id));
+            if (!m) return;
+            menuState = menuNewState();
+            menuState.id = m.id;
+            menuState.titulo = m.titulo || '';
+            menuState.descripcion = m.descripcion || '';
+            menuState.nota = m.nota || '';
+            menuState.publicado = !!m.publicado;
+            menuState.slots = menuNormalizeWeek(m.semana);
+            menuSyncInputs();
+            menuRenderAdminGrid();
+            menuRenderMust();
+            document.getElementById('ma-warnings').classList.add('hidden');
+            menuMsg('');
+        }
+
+        async function menuSave() {
+            if (!menuIsAdmin()) return;
+            menuReadMeta();
+            if (!menuState.titulo) { menuMsg('Ponle un título al menú antes de guardar.', true); document.getElementById('ma-title').focus(); return; }
+            const payload = {
+                titulo: menuState.titulo,
+                descripcion: menuState.descripcion || null,
+                nota: menuState.nota || null,
+                semana: menuState.slots,
+                publicado: menuState.publicado,
+                updated_at: new Date().toISOString()
+            };
+            menuMsg('Guardando…');
+            const send = p => menuState.id
+                ? supabaseClient.from(MENU_TABLE).update(p).eq('id', menuState.id).select().single()
+                : supabaseClient.from(MENU_TABLE).insert(p).select().single();
+            let { data, error } = await send(payload);
+            if (error && /nota/i.test(error.message || '')) {
+                // La columna "nota" aún no existe en Supabase: se guarda lo demás y se avisa.
+                const { nota, ...sinNota } = payload;
+                ({ data, error } = await send(sinNota));
+                if (!error) menuMsg('Guardado, pero la nota general NO: ejecuta la línea ALTER TABLE de menus_setup.sql.', true);
+            }
+            if (error || !data) {
+                console.error('Error guardando menú:', error);
+                menuMsg('No se pudo guardar: ' + ((error && error.message) || 'error desconocido'), true);
+                return;
+            }
+            menuState.id = data.id;
+            menuState.dirty = false;
+            await menuLoadSaved();
+            if (!/NO:/.test(document.getElementById('ma-msg').textContent)) menuMsg(menuState.publicado ? 'Guardado y visible para los pacientes ✓' : 'Guardado como borrador ✓');
+        }
+
+        function menuDuplicate() {
+            if (!menuIsAdmin()) return;
+            menuReadMeta();
+            menuState.id = null;
+            menuState.publicado = false;
+            menuState.titulo = (menuState.titulo ? menuState.titulo : 'Menú') + ' (copia)';
+            menuState.dirty = true;
+            menuSyncInputs();
+            document.getElementById('ma-saved').value = '';
+            menuMsg('Copia lista como borrador. Pulsa Guardar para conservarla.');
+        }
+
+        async function menuDelete() {
+            if (!menuIsAdmin()) return;
+            if (!menuState.id) { menuMsg('Este menú aún no está guardado.', true); return; }
+            if (!confirm('¿Eliminar este menú definitivamente? Esta acción no se puede deshacer.')) return;
+            const { error } = await supabaseClient.from(MENU_TABLE).delete().eq('id', menuState.id);
+            if (error) { menuMsg('No se pudo eliminar: ' + error.message, true); return; }
+            menuState = menuNewState();
+            menuSyncInputs();
+            menuRenderAdminGrid();
+            menuRenderMust();
+            await menuLoadSaved();
+            menuMsg('Menú eliminado.');
+        }
+
+        // ---------- exportar a PDF (vía impresión del navegador: «Guardar como PDF») ----------
+        function menuAbsUrl(u) {
+            if (!u) return '';
+            try { return new URL(u, location.href).href; } catch (e) { return ''; }
+        }
+        function menuCleanStep(s) {
+            return String(s == null ? '' : s).replace(/<(?!\/?(b|strong|em|i|br)\b)[^>]*>/gi, '');
+        }
+        function menuNum(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+
+        // ---------- lista de la compra: sin cantidades, sin básicos, agrupada por palabra principal y por secciones ----------
+        // Ingredientes que no se listan (se compara con la primera palabra del nombre)
+        const MENU_SHOP_BASICS = new Set(['aceite', 'aove', 'sal', 'pimienta', 'agua', 'hielo']);
+        // «diente de ajo», «hoja de laurel», «zumo de limón»… -> ajo, laurel, limón
+        const MENU_SHOP_PREFIX = new Set(['diente', 'dientes', 'rama', 'ramas', 'ramita', 'ramitas', 'hoja', 'hojas', 'pizca', 'punado', 'cucharada', 'cucharadas', 'cucharadita', 'cucharaditas', 'chorrito', 'loncha', 'lonchas', 'lata', 'latas', 'paquete', 'bote', 'vaso', 'taza', 'trozo', 'trozos', 'rodaja', 'rodajas', 'zumo', 'jugo', 'ralladura', 'cabeza', 'manojo', 'tallo', 'tallos', 'sobre', 'bolsa', 'tarro']);
+        // «en dados», «en rodajas», «en juliana»…
+        const MENU_SHOP_SHAPES = new Set(['dados', 'daditos', 'rodajas', 'rodaja', 'juliana', 'laminas', 'tiras', 'trozos', 'cubos', 'lonchas', 'gajos', 'cuartos', 'mitades', 'bastones', 'tacos', 'lata', 'conserva', 'bote', 'frasco']);
+        // Palabras de preparación/tamaño que no cambian lo que hay que comprar
+        const MENU_SHOP_DESC = new Set(['troceado', 'troceada', 'troceados', 'troceadas', 'picado', 'picada', 'picados', 'picadas', 'cortado', 'cortada', 'cortados', 'cortadas', 'rallado', 'rallada', 'rallados', 'ralladas', 'laminado', 'laminada', 'laminados', 'laminadas', 'fileteado', 'fileteada', 'pelado', 'pelada', 'pelados', 'peladas', 'lavado', 'lavada', 'lavados', 'lavadas', 'limpio', 'limpia', 'limpios', 'limpias', 'cocido', 'cocida', 'cocidos', 'cocidas', 'hervido', 'hervida', 'hervidos', 'hervidas', 'escurrido', 'escurrida', 'escurridos', 'escurridas', 'fresco', 'fresca', 'frescos', 'frescas', 'maduro', 'madura', 'maduros', 'maduras', 'congelado', 'congelada', 'congelados', 'congeladas', 'grande', 'grandes', 'mediano', 'mediana', 'medianos', 'medianas', 'pequeno', 'pequena', 'pequenos', 'pequenas', 'tierno', 'tierna', 'tiernos', 'tiernas', 'entero', 'entera', 'enteros', 'enteras', 'finamente', 'bien', 'muy', 'previamente', 'ligeramente', 'machacado', 'machacada', 'machacados', 'machacadas', 'majado', 'majada', 'desmenuzado', 'desmenuzada', 'opcional', 'gusto', 'molido', 'molida']);
+        // Palabras de enlace o genéricas que no cuentan como «ingrediente»
+        const MENU_SHOP_STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'o', 'y', 'e', 'u', 'con', 'en', 'al', 'a', 'un', 'una', 'tipo', 'otro', 'otra', 'otros', 'otras', 'proteina', 'carne']);
+        // Cortes que no identifican el producto por sí solos: «filete de merluza» se agrupa como merluza
+        const MENU_SHOP_SPLIT = new Set(['filete', 'lomo', 'taco', 'medallon', 'tira', 'trozo']);
+
+        function menuStrip(t) { return normalizeText(t).replace(/[^a-z0-9]/g, ''); }
+        function menuStem(t) {
+            if (t.length > 3 && t.endsWith('es') && /[rlnzd]$/.test(t.slice(0, -2))) return t.slice(0, -2);  // limones -> limon
+            if (t.length > 3 && t.endsWith('s')) return t.slice(0, -1);                                       // lentejas -> lenteja
+            return t;
+        }
+        function menuWordStem(t) { return menuStem(menuStrip(t)); }
+
+        // Secciones del supermercado (el orden de este objeto es el orden de impresión)
+        const MENU_SHOP_SECTIONS = {
+            'Verduras y hortalizas': 'cebolla cebolleta ajo tomate zanahoria calabacin calabaza berenjena pimiento pepino lechuga espinaca acelga brocoli coliflor puerro apio champinon seta esparrago judia alcachofa remolacha patata boniato col repollo rucula canonigo lombarda rabano nabo endibia escarola maiz guisante pepinillo cogollo brote verdura hortaliza ensalada jengibre chalota berro tirabeque',
+            'Frutas': 'manzana pera platano naranja limon lima fresa melocoton sandia melon kiwi uva mango pina arandano frambuesa cereza aguacate granada mandarina pomelo higo papaya fruta ciruela nectarina albaricoque',
+            'Carnes y aves': 'pollo pavo ternera cerdo cordero conejo jamon pechuga solomillo muslo contramuslo carne hamburguesa salchicha bacon beicon chorizo pato costilla fiambre pularda',
+            'Pescados y mariscos': 'merluza salmon atun bacalao dorada lubina sardina caballa gamba langostino mejillon calamar sepia pulpo almeja trucha rape lenguado anchoa boqueron surimi pescado marisco emperador bonito rodaballo pez berberecho vieira mero chipiron',
+            'Huevos y lácteos': 'huevo clara yema leche yogur queso requeson nata mantequilla kefir cuajada skyr mozzarella feta parmesano ricotta burrata lacteo margarina',
+            'Legumbres y proteína vegetal': 'lenteja garbanzo alubia soja edamame tofu tempeh hummus haba legumbre judion seitan altramuz frijol',
+            'Cereales, pasta y pan': 'arroz pasta espagueti macarron fideo cuscus quinoa avena harina pan tortilla cereal copo galleta tostada semola bulgur mijo trigo centeno espelta cebada tallarin lasana noqui wrap biscote',
+            'Frutos secos y semillas': 'nuez almendra avellana anacardo pistacho cacahuete semilla chia lino linaza sesamo pipa coco datil pasa pinon',
+            'Hierbas y especias': 'perejil cilantro albahaca menta hierbabuena eneldo oregano comino pimenton curcuma canela laurel tomillo romero cebollino especia curry azafran vainilla clavo estragon salvia hierba guindilla chile moscada',
+            'Despensa y otros': 'salsa caldo vinagre mostaza miel azucar edulcorante cacao chocolate levadura bicarbonato mayonesa ketchup aceituna encurtido bebida mermelada'
+        };
+        const MENU_SHOP_OTHER = 'Despensa y otros';
+        const MENU_SHOP_WORDMAP = (() => {
+            const m = new Map();
+            Object.entries(MENU_SHOP_SECTIONS).forEach(([sec, words]) => words.split(' ').forEach(w => {
+                const s = menuWordStem(w);
+                if (!m.has(s)) m.set(s, sec);
+            }));
+            return m;
+        })();
+        // Primero la palabra principal; si no se reconoce, el resto de palabras del nombre
+        function menuShopSection(stems) {
+            if (stems.includes('moscada')) return 'Hierbas y especias';
+            for (const s of stems) { if (MENU_SHOP_WORDMAP.has(s)) return MENU_SHOP_WORDMAP.get(s); }
+            return MENU_SHOP_OTHER;
+        }
+
+        // Limpia un ingrediente y lo descompone en palabra principal + calificativos. Devuelve null si es un básico.
+        function menuShopClean(name) {
+            const s = String(name == null ? '' : name).toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[,;:]/)[0].replace(/\//g, ' o ');
+            let toks = s.split(/\s+/).filter(Boolean);
+            let guard = 3;
+            while (guard-- > 0 && toks.length > 2 && MENU_SHOP_PREFIX.has(menuStrip(toks[0])) && menuStrip(toks[1]) === 'de') toks = toks.slice(2);
+            const out = [];
+            for (let i = 0; i < toks.length; i++) {
+                const t = menuStrip(toks[i]);
+                if (!t) continue;
+                const prev = out.length ? menuStrip(out[out.length - 1]) : '';
+                if (t === 'en' && i + 1 < toks.length && MENU_SHOP_SHAPES.has(menuStrip(toks[i + 1]))) { i++; continue; }
+                if (MENU_SHOP_SHAPES.has(t)) continue;
+                if (MENU_SHOP_DESC.has(t)) {
+                    // Excepciones donde la palabra sí identifica otro producto
+                    const keep = (/^fresc/.test(t) && prev === 'queso') ||
+                        (/^cocid/.test(t) && prev === 'jamon') ||
+                        (/^ralla/.test(t) && (prev === 'pan' || prev === 'coco'));
+                    if (!keep) continue;
+                }
+                if (t === 'l' || t === 'm' || t === 'xl') continue;   // «huevo L»
+                out.push(toks[i]);
+            }
+            const h = out.findIndex(t => !MENU_SHOP_STOP.has(menuStrip(t)));
+            if (h < 0) return null;
+            const head = out[h];
+            if (MENU_SHOP_BASICS.has(menuStrip(head))) return null;
+
+            // Calificativos: «de pollo o pavo» -> nouns; «rojo», «triturado» -> adjs
+            const adjs = [], nouns = [];
+            let mode = 'adj';
+            for (let j = h + 1; j < out.length; j++) {
+                const t = menuStrip(out[j]);
+                if (t === 'de' || t === 'del') { mode = 'noun'; continue; }
+                if (['o', 'y', 'e', 'u'].includes(t)) {
+                    // «pechuga o solomillo de pavo»: «solomillo» es otra forma del mismo corte, no un calificativo
+                    if (mode === 'adj' && j + 2 < out.length && menuStrip(out[j + 2]) === 'de') j++;
+                    continue;
+                }
+                if (MENU_SHOP_STOP.has(t)) continue;
+                (mode === 'noun' ? nouns : adjs).push(out[j]);
+            }
+            let finalHead = head;
+            if (MENU_SHOP_SPLIT.has(menuWordStem(head)) && nouns.length) finalHead = nouns.shift();   // «filete de merluza» -> merluza
+            const hs = menuWordStem(finalHead);
+            return { key: hs, head: finalHead, headStem: hs, adjs, nouns };
+        }
+
+        // Devuelve [{ section, items: [texto, …] }, …] en el orden de las secciones
+        function menuShopList(slots) {
+            const groups = new Map();
+            const addQual = (map, w) => {
+                const st = menuWordStem(w);
+                const cur = map.get(st);
+                if (!cur) map.set(st, { label: w, count: 1 });
+                else { cur.count++; if (w.length < cur.label.length) cur.label = w; }
+            };
+            for (let d = 0; d < 7; d++) ['comida', 'cena'].forEach(k => {
+                const r = menuRecipe(slots[d][k]);
+                if (!r) return;
+                (r.ingredients || []).forEach(ing => {
+                    const c = menuShopClean(ing.name);
+                    if (!c) return;
+                    let g = groups.get(c.key);
+                    if (!g) { g = { head: c.head, headStem: c.headStem, adjs: new Map(), nouns: new Map(), plain: false }; groups.set(c.key, g); }
+                    if (c.head.length < g.head.length) g.head = c.head;      // se queda la forma más corta (singular)
+                    if (!c.adjs.length && !c.nouns.length) g.plain = true;   // si alguna receta lo pone «a secas», se lista a secas
+                    c.adjs.forEach(w => addQual(g.adjs, w));
+                    c.nouns.forEach(w => addQual(g.nouns, w));
+                });
+            });
+            const top = map => Array.from(map.values()).sort((a, b) => b.count - a.count).slice(0, 2).map(x => x.label);
+            const bySection = new Map();
+            groups.forEach(g => {
+                let label = g.head;
+                if (!g.plain) {
+                    const a = top(g.adjs), n = top(g.nouns);
+                    if (a.length) label += ' ' + a.join(' o ');
+                    if (n.length) label += ' de ' + n.join(' o ');
+                }
+                label = label.charAt(0).toUpperCase() + label.slice(1);
+                const stems = [g.headStem].concat(Array.from(g.nouns.keys()), Array.from(g.adjs.keys()));
+                const sec = menuShopSection(stems);
+                if (!bySection.has(sec)) bySection.set(sec, []);
+                bySection.get(sec).push(label);
+            });
+            const order = Object.keys(MENU_SHOP_SECTIONS);
+            return order.filter(s => bySection.has(s)).map(s => ({
+                section: s,
+                items: bySection.get(s).sort((a, b) => a.localeCompare(b, 'es'))
+            }));
+        }
+
+        // ---------- HTML de impresión / PDF ----------
+        // La cabecera va DENTRO del flujo del documento (thead de una tabla): el navegador la repite arriba
+        // en cada página del bloque y nunca puede caer abajo ni pisar el contenido.
+        function menuPrintBlock(cls, rows) {
+            const hdr = `<div class="hdr"><img src="${mEsc(menuAbsUrl('logo.png'))}" alt=""><b>EGNUTRICION</b><span>Esther Girón Fernández · Dietista Nutricionista · CV01607</span></div>`;
+            return `<div class="${cls}"><table class="pg"><thead><tr><td>${hdr}</td></tr></thead><tbody>${rows.map(r => `<tr><td>${r}</td></tr>`).join('')}</tbody></table></div>`;
+        }
+        function menuBuildPrintHtml(m, opts) {
+            const slots = m.slots;
+            const seen = new Set(), order = [];
+            for (let d = 0; d < 7; d++) ['comida', 'cena'].forEach(k => {
+                const id = slots[d][k];
+                if (id != null && !seen.has(String(id)) && menuRecipe(id)) { seen.add(String(id)); order.push(menuRecipe(id)); }
+            });
+            const logo = mEsc(menuAbsUrl('logo.png'));
+
+            const card = (d, k, label) => {
+                const r = menuRecipe(slots[d][k]);
+                if (!r) return `<div class="card empty"><span class="tag">${label}</span><div class="dash">—</div></div>`;
+                const note = menuNoteOf(slots, d * 2 + (k === 'cena' ? 1 : 0));
+                return `<div class="card">
+                    <span class="tag">${label}</span>
+                    ${r.image ? `<img src="${mEsc(menuAbsUrl(r.image))}" alt="" decoding="async">` : '<div class="noimg"></div>'}
+                    <div class="ct">${mEsc(r.title)}</div>
+                    ${opts.kcal ? `<div class="ck">${Math.round(Number(r.kcal) || 0)} kcal</div>` : ''}
+                    ${note ? `<div class="cn">${mEsc(note)}</div>` : ''}
+                </div>`;
+            };
+            const days = MENU_DAYS.map((day, d) =>
+                `<div class="day"><div class="dh">${day}</div>${card(d, 'comida', 'Comida')}${card(d, 'cena', 'Cena')}</div>`).join('');
+            const gnote = (m.nota || '').trim();
+
+            let sheets = '';
+            if (opts.sheets && order.length) {
+                const arts = order.map(r => `
+                    <article class="sheet">
+                        <div class="head">
+                            ${r.image ? `<img src="${mEsc(menuAbsUrl(r.image))}" alt="" decoding="async">` : ''}
+                            <div>
+                                <h3>${mEsc(r.title)}</h3>
+                                <p class="meta">${mEsc(r.category || '')}${r.prepTime ? ' · ' + mEsc(r.prepTime) : ''}${r.difficulty ? ' · ' + mEsc(r.difficulty) : ''}</p>
+                                ${opts.kcal ? `<p class="meta">${Math.round(Number(r.kcal) || 0)} kcal · P ${menuNum(r.protein)} g · HC ${menuNum(r.carbs)} g · G ${menuNum(r.fat)} g <em>(valores aproximados)</em></p>` : ''}
+                                ${r.isCreamBatch ? '<p class="meta">Los ingredientes elaboran aprox. 4 platos.</p>' : ''}
+                                ${r.notes ? `<p class="notes">${mEsc(r.notes)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="cols">
+                            <div class="ing"><h4>Ingredientes</h4><ul>${(r.ingredients || []).map(i => `<li><b>${mEsc(menuNum(i.qty))} ${mEsc(i.unit || '')}</b> ${mEsc(i.name)}</li>`).join('')}</ul></div>
+                            <div class="stp"><h4>Preparación</h4><ol>${(r.steps || []).map(s => `<li>${menuCleanStep(s)}</li>`).join('')}</ol></div>
+                        </div>
+                    </article>`);
+                arts[0] = '<h2 class="sec">Recetas del menú</h2>' + arts[0];
+                sheets = menuPrintBlock('recipes', arts);
+            }
+
+            let shop = '';
+            if (opts.shop) {
+                const secs = menuShopList(slots);
+                shop = menuPrintBlock('shop', [`<h2 class="sec">Lista de la compra</h2>
+                    <p class="meta">Ingredientes del menú agrupados por sección, sin cantidades: ajústalas a tus pautas. No incluye básicos como aceite, sal, pimienta o agua.</p>
+                    <div class="secs">${secs.map(s => `<div class="ss"><h4>${mEsc(s.section)}</h4><ul>${s.items.map(i => `<li><span class="box"></span>${mEsc(i)}</li>`).join('')}</ul></div>`).join('')}</div>`]);
+            }
+
+            return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+            <title>${mEsc(m.titulo || 'Menú semanal')}</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+            <style>
+                /* Márgenes iguales en todas las páginas; no hay pie de página */
+                @page { size: A4 portrait; margin: 10mm 12mm 10mm; }
+                @page week { size: A4 landscape; margin: 10mm 12mm 10mm; }
+                * { box-sizing: border-box; }
+                html, body { margin: 0; padding: 0; }
+                body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #1e293b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+                /* Cabecera: una sola línea arriba de cada página (thead repetido) */
+                table.pg { width: 100%; border-collapse: collapse; }
+                table.pg > thead { display: table-header-group; }
+                table.pg > tbody { display: table-row-group; }
+                table.pg td { padding: 0; vertical-align: top; }
+                table.pg tr { break-inside: avoid; page-break-inside: avoid; }
+                .hdr { display: flex; align-items: center; gap: 2.5mm; padding-bottom: 1.8mm; margin-bottom: 4mm; border-bottom: 0.3mm solid #c1d1c6; white-space: nowrap; }
+                .hdr img { width: 7mm; height: 7mm; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+                .hdr b { font-size: 11pt; font-weight: 800; letter-spacing: 0.3mm; color: #586b60; }
+                .hdr span { font-size: 7pt; color: #64748b; }
+
+                /* Semana en tarjetas */
+                .week { page: week; }
+                .tb h1 { margin: 0; font-size: 17pt; font-weight: 800; color: #586b60; }
+                .tb p { margin: 1mm 0 0; font-size: 8.5pt; color: #64748b; }
+                .tb { margin-bottom: 4mm; }
+                .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2.5mm; }
+                .day { background: #f7faf8; border: 0.3mm solid #dcebdf; border-radius: 3mm; padding: 2mm; break-inside: avoid; }
+                .dh { text-align: center; background: #90a69a; color: #fff; font-size: 8pt; font-weight: 700; border-radius: 10mm; padding: 1mm 0; margin-bottom: 2mm; }
+                .card { background: #fff; border: 0.3mm solid #dcebdf; border-radius: 2.5mm; padding: 1.8mm; margin-bottom: 2mm; break-inside: avoid; }
+                .card:last-child { margin-bottom: 0; }
+                .tag { display: inline-block; font-size: 6.5pt; font-weight: 700; color: #586b60; background: #dcebdf; padding: 0.4mm 2mm; border-radius: 10mm; margin-bottom: 1.5mm; }
+                .card img, .noimg { display: block; width: 100%; height: 21mm; object-fit: cover; border-radius: 1.8mm; }
+                .noimg { background: #eef4f0; }
+                .ct { margin-top: 1.5mm; font-size: 8pt; font-weight: 700; line-height: 1.25; }
+                .ck { margin-top: 0.6mm; font-size: 6.5pt; color: #94a3b8; }
+                .cn { margin-top: 1.5mm; font-size: 7pt; font-style: italic; line-height: 1.3; color: #586b60; background: #eef4f0; border-left: 0.6mm solid #90a69a; border-radius: 1mm; padding: 1mm 1.5mm; }
+                .card.empty .dash { text-align: center; color: #cbd5e1; padding: 6mm 0; }
+                .gnote { margin-top: 4mm; background: #f7faf8; border: 0.3mm solid #dcebdf; border-left: 1mm solid #90a69a; border-radius: 2mm; padding: 2.5mm 3.5mm; font-size: 8.5pt; line-height: 1.45; color: #475569; break-inside: avoid; white-space: pre-line; }
+                .gnote b { display: block; color: #586b60; font-size: 8.5pt; margin-bottom: 0.8mm; }
+                .foot { margin-top: 3mm; font-size: 7.5pt; color: #94a3b8; }
+
+                /* Recetas completas y lista de la compra */
+                .recipes, .shop { break-before: page; }
+                .sec { font-size: 14pt; color: #586b60; margin: 0 0 4mm; font-weight: 800; }
+                .sheet { break-inside: avoid; border: 0.3mm solid #dcebdf; border-radius: 3mm; padding: 3.5mm; margin-bottom: 4mm; }
+                .sheet .head { display: flex; gap: 3.5mm; margin-bottom: 2.5mm; }
+                .sheet .head img { width: 34mm; height: 25mm; object-fit: cover; border-radius: 2mm; flex-shrink: 0; }
+                .sheet h3 { margin: 0 0 1mm; font-size: 11.5pt; color: #1e293b; }
+                .meta { margin: 0.6mm 0; font-size: 8pt; color: #64748b; }
+                .notes { margin: 1.5mm 0 0; font-size: 8pt; font-style: italic; color: #475569; }
+                .cols { display: flex; gap: 5mm; }
+                .ing { width: 38%; } .stp { width: 62%; }
+                h4 { margin: 0 0 1.2mm; font-size: 8.5pt; color: #586b60; }
+                .sheet ul, .sheet ol { margin: 0; padding-left: 4.5mm; font-size: 8.3pt; line-height: 1.4; }
+                .secs { columns: 3; column-gap: 8mm; margin-top: 3mm; }
+                .ss { break-inside: avoid; margin-bottom: 4mm; }
+                .ss h4 { margin: 0 0 1.2mm; padding-bottom: 1mm; border-bottom: 0.3mm solid #90a69a; font-size: 8.5pt; color: #586b60; }
+                .ss ul { list-style: none; padding: 0; margin: 0; font-size: 9pt; }
+                .ss li { padding: 1mm 0; border-bottom: 0.2mm dotted #c1d1c6; display: flex; align-items: center; gap: 2mm; }
+                .box { width: 3mm; height: 3mm; border: 0.3mm solid #90a69a; border-radius: 0.8mm; flex-shrink: 0; }
+            </style></head><body>
+            ${menuPrintBlock('week', [`
+                <div class="tb"><h1>${mEsc(m.titulo || 'Menú semanal')}</h1>${m.descripcion ? `<p>${mEsc(m.descripcion)}</p>` : ''}</div>
+                <div class="days">${days}</div>
+                ${gnote ? `<div class="gnote"><b>Notas del menú</b>${mEsc(gnote)}</div>` : ''}
+                <p class="foot">Menú orientativo: cualquier plato puede sustituirse por otra receta del recetario según tus necesidades.</p>`])}
+            ${sheets}
+            ${shop}
+            </body></html>`;
+        }
+
+        async function menuExportPdf() {
+            if (!menuIsAdmin()) return;
+            menuReadMeta();
+            const hasAny = menuState.slots.some(s => s.comida != null || s.cena != null);
+            if (!hasAny) { menuMsg('Genera o rellena algún plato antes de exportar.', true); return; }
+            const html = menuBuildPrintHtml(menuState, { sheets: mChk('ma-pdf-sheets'), shop: mChk('ma-pdf-shop'), kcal: mChk('ma-pdf-kcal') });
+            const w = window.open('', '_blank');
+            if (!w) { menuMsg('El navegador bloqueó la ventana. Permite ventanas emergentes para esta web.', true); return; }
+            w.document.open(); w.document.write(html); w.document.close();
+            menuMsg('Preparando PDF… elige «Guardar como PDF» como destino.');
+            const imgs = Array.from(w.document.images);
+            await Promise.race([
+                Promise.all(imgs.map(i => i.complete ? null : new Promise(res => { i.onload = i.onerror = res; }))),
+                new Promise(res => setTimeout(res, 6000))
+            ]);
+            w.focus();
+            w.print();
+        }
+    
+        // Si una receta se abre desde un menú, al cerrarla el fondo no debe volver a desplazarse
+        const _menuOrigCloseModal = closeModal;
+        closeModal = function () {
+            _menuOrigCloseModal();
+            const menuOpen = ['menus-modal', 'menu-admin-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+            if (menuOpen) document.body.style.overflow = 'hidden';
+        };
+    </script>
+
                         
 </body>
 </html>
